@@ -33,8 +33,9 @@ DB_PID=$!
 
 # Menunggu MariaDB siap digunakan
 READY=0
+i=1
 
-for i in {1..60}; do
+while [ "$i" -le 60 ]; do
     if CHECK_OUTPUT=$(mariadb \
         --protocol=socket \
         --socket="$SOCKET" \
@@ -52,8 +53,8 @@ for i in {1..60}; do
     fi
 
     sleep 1
+    i=$((i + 1))
 done
-
 
 if [ "$READY" -ne 1 ]; then
     echo "MariaDB gagal dijalankan."
