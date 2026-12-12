@@ -33,6 +33,7 @@ DB_PID=$!
 
 
 
+
 # Menunggu MariaDB siap digunakan
 READY=0
 
@@ -46,12 +47,9 @@ for i in {1..60}; do
         break
     fi
 
-    if ! kill -0 "$DB_PID" 2>/dev/null; then
-        break
-    fi
-
     sleep 1
 done
+
 
 
 if [ "$READY" -ne 1 ]; then
