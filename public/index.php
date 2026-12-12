@@ -48,7 +48,7 @@ unset($_SESSION['flash'], $_SESSION['old']);
                 <p class="hero-lead">Glad you stopped by my digital space.</p>
                 <p class="hero-description">This is where I share the work, ideas, and projects I build with passion.</p>
                 <div class="hero-actions">
-                    <a class="button button-green" href="#portfolio">View my portfolio</a>
+                    <a class="button button-outline-green" href="#portfolio">View my portfolio</a>
                     <a class="button button-outline-green" href="#about">About Khan</a>
                 </div>
             </div>
@@ -141,7 +141,10 @@ unset($_SESSION['flash'], $_SESSION['old']);
                         <div class="work-kicker">02 / DIGITAL BUILD</div>
                         <h3>Development</h3>
                         <p>Clean, efficient, and production-ready code. Turning designs into digital products that are functional, fast, and maintainable.</p>
-                        <a class="text-link" href="#contact">LET’S SEE <span>↗</span></a>
+                        <a class="text-link" href="https://github.com/khansanurulh-blip"
+                           target="_blank" rel="noopener noreferrer">
+                            LET’S SEE <span>↗</span>
+                        </a>
                     </div>
                 </article>
             </div>
@@ -171,7 +174,7 @@ unset($_SESSION['flash'], $_SESSION['old']);
             <div class="contact-grid">
                 <div class="contact-details">
                     <div class="contact-detail"><span class="detail-icon">⌖</span><div><small>LOCATION</small><strong>Indonesia</strong></div></div>
-                    <div class="contact-detail"><span class="detail-icon">✉</span><div><small>EMAIL</small><strong>hello@example.com</strong></div></div>
+                    <div class="contact-detail"><span class="detail-icon">✉</span><div><small>EMAIL</small><strong>khanahk@gmail.com</strong></div></div>
                     <div class="contact-detail"><span class="detail-icon">↗</span><div><small>AVAILABILITY</small><strong>Open for collaboration</strong></div></div>
                 </div>
                 <form id="contact-form" class="contact-form" method="post" action="/contact.php" novalidate>
@@ -179,7 +182,7 @@ unset($_SESSION['flash'], $_SESSION['old']);
                     <label for="name">Your name</label>
                     <input id="name" name="name" type="text" maxlength="100" placeholder="Enter your name" value="<?= e($old['name'] ?? '') ?>" required>
                     <label for="email">Email address</label>
-                    <input id="email" name="email" type="email" maxlength="150" placeholder="name@example.com" value="<?= e($old['email'] ?? '') ?>" required>
+                    <input id="email" name="email" type="email" maxlength="150" placeholder="hello@gmail.com" value="<?= e($old['email'] ?? '') ?>" required>
                     <label for="message">Your message</label>
                     <textarea id="message" name="message" rows="4" maxlength="3000" placeholder="Tell me about your idea..." required><?= e($old['message'] ?? '') ?></textarea>
                     <button class="button button-green submit-button" type="submit">SEND MESSAGE <span>↗</span></button>
