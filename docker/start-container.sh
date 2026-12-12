@@ -32,6 +32,7 @@ mariadbd \
 DB_PID=$!
 
 
+
 # Menunggu MariaDB siap digunakan
 READY=0
 
