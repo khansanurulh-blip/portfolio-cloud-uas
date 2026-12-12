@@ -1,0 +1,100 @@
+
+name: Test Docker Image
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  test-container:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Docker image
+        run: docker pull pointk/portfolio-cloud:latest
+
+      - name: Run Docker container
+        run: |
+          docker run -d \
+            --name portfolio-cloud-test \
+            -p 8080:80 \
+            pointk/portfolio-cloud:latest
+
+      - name: Wait for website
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/index.php -o /tmp/portfolio.html; then
+              echo "Website berhasil dijalankan."
+              break
+            fi
+
+            if [ "$attempt" -eq 30 ]; then
+              docker logs portfolio-cloud-test
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+      - name: Check MariaDB
+        run: |
+          for attempt in {1..30}; do
+            if docker exec -e MYSQL_PWD=portfolio_pass_123 \
+              portfolio-cloud-test \
+              mariadb --protocol=tcp -h127.0.0.1 \
+              -uportfolio_user portfolio_db -e "SELECT 1" \
+              >/dev/null 2>&1; then
+              echo "MariaDB berhasil dijalankan."
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker logs portfolio-cloud-test
+          exit 1
+
+      - name: Test contact form and database
+        run: |
+          curl -fsS -c /tmp/cookies.txt \
+            http://127.0.0.1:8080/index.php \
+            -o /tmp/form.html
+
+          CSRF_TOKEN="$(grep -oP 'name="csrf_token"\s+value="\K[^"]+' /tmp/form.html | head -n 1)"
+
+          if [ -z "$CSRF_TOKEN" ]; then
+            echo "CSRF token tidak ditemukan."
+            exit 1
+          fi
+
+          curl -fsS -b /tmp/cookies.txt -c /tmp/cookies.txt \
+            -L http://127.0.0.1:8080/contact.php \
+            --data-urlencode "csrf_token=$CSRF_TOKEN" \
+            --data-urlencode "name=GitHub Actions Test" \
+            --data-urlencode "email=cloud-test@example.com" \
+            --data-urlencode "message=Test submission from GitHub Actions" \
+            -o /tmp/response.html
+
+          grep -q "Pesan kamu berhasil disimpan" /tmp/response.html
+
+          SAVED_COUNT="$(docker exec \
+            -e MYSQL_PWD=portfolio_pass_123 \
+            portfolio-cloud-test \
+            mariadb --protocol=tcp -h127.0.0.1 \
+            -uportfolio_user portfolio_db \
+            --batch --skip-column-names \
+            -e "SELECT COUNT(*) FROM contacts WHERE email='cloud-test@example.com';")"
+
+          test "$SAVED_COUNT" -ge 1
+
+          echo "Formulir berhasil menyimpan data ke MariaDB."
+
+      - name: Show logs if test fails
+        if: failure()
+        run: docker logs portfolio-cloud-test
+
+      - name: Remove test container
+        if: always()
+        run: docker rm -f portfolio-cloud-test || true
