@@ -31,14 +31,16 @@ mariadbd \
 
 DB_PID=$!
 
+
 # Menunggu MariaDB siap digunakan
 READY=0
 
 for i in {1..60}; do
-    if mariadb-admin \
+    if mariadb \
         --protocol=socket \
         --socket="$SOCKET" \
-        ping --silent >/dev/null 2>&1; then
+        --user=root \
+        -e "SELECT 1" >/dev/null 2>&1; then
         READY=1
         break
     fi
@@ -49,6 +51,7 @@ for i in {1..60}; do
 
     sleep 1
 done
+
 
 if [ "$READY" -ne 1 ]; then
     echo "MariaDB gagal dijalankan."
