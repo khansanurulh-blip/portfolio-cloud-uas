@@ -31,25 +31,28 @@ mariadbd \
 
 DB_PID=$!
 
-
-
-
 # Menunggu MariaDB siap digunakan
 READY=0
 
 for i in {1..60}; do
-    if mariadb \
+    if CHECK_OUTPUT=$(mariadb \
         --protocol=socket \
         --socket="$SOCKET" \
         --user=root \
-        -e "SELECT 1" >/dev/null 2>&1; then
+        -e "SELECT 1" 2>&1); then
+
         READY=1
+        echo "MariaDB siap pada percobaan ke-$i."
         break
+    else
+        if [ "$i" -eq 1 ] || [ "$i" -eq 60 ]; then
+            echo "Pemeriksaan MariaDB percobaan ke-$i gagal:"
+            echo "$CHECK_OUTPUT"
+        fi
     fi
 
     sleep 1
 done
-
 
 
 if [ "$READY" -ne 1 ]; then
