@@ -55,7 +55,17 @@ done
 
 if [ "$READY" -ne 1 ]; then
     echo "MariaDB gagal dijalankan."
+    echo "=== Detail pemeriksaan koneksi ==="
+
+    mariadb \
+        --protocol=socket \
+        --socket="$SOCKET" \
+        --user=root \
+        -e "SELECT 1" || true
+
+    echo "=== Log MariaDB ==="
     cat "$LOGFILE" || true
+
     exit 1
 fi
 
